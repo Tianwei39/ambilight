@@ -108,6 +108,23 @@ public sealed class TrayIconService : IDisposable
 
     private static Drawing.Icon CreateIcon()
     {
+        // 优先用 exe 自带的图标（csproj ApplicationIcon），和窗口/任务栏一致
+        try
+        {
+            string? exe = Environment.ProcessPath;
+            if (!string.IsNullOrEmpty(exe))
+            {
+                Drawing.Icon? extracted = Drawing.Icon.ExtractAssociatedIcon(exe);
+                if (extracted is not null)
+                {
+                    return extracted;
+                }
+            }
+        }
+        catch (Exception)
+        {
+        }
+
         using var bitmap = new Drawing.Bitmap(32, 32);
         using (Drawing.Graphics graphics = Drawing.Graphics.FromImage(bitmap))
         {

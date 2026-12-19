@@ -5,6 +5,7 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:views="clr-namespace:AmbilightControl.Views"
     Title="电视氛围灯 · Ambilight Control"
+    Icon="Assets/app.ico"
     Width="1220" Height="800"
     MinWidth="1000" MinHeight="680"
     WindowStartupLocation="CenterScreen"
