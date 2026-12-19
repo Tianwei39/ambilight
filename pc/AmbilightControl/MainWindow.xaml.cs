@@ -45,7 +45,7 @@ public partial class MainWindow : FluentWindow
         }
 
         _navigationInitialized = true;
-        RootNavigation.Navigate(typeof(ConnectionPage));
+        RootNavigation.Navigate(App.StartupPageType ?? typeof(ConnectionPage));
     }
 
     private void OnClosing(object? sender, CancelEventArgs e)

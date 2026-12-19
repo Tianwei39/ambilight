@@ -14,6 +14,22 @@ public partial class App : System.Windows.Application
     private AppHost? _host;
     private TrayIconService? _tray;
 
+    /// <summary>--page 指定的启动页面（截图/调试用）。</summary>
+    public static System.Type? StartupPageType { get; private set; }
+
+    private static System.Type? MapStartupPage(string name) => name.Trim().ToLowerInvariant() switch
+    {
+        "connection" or "连接" => typeof(Views.ConnectionPage),
+        "screen" or "屏幕" => typeof(Views.ScreenPage),
+        "sound-spectrum" or "声音-频谱" => typeof(Views.SoundSpectrumPage),
+        "sound-gain" or "声音-增益" => typeof(Views.SoundGainPage),
+        "mixed" or "混合" => typeof(Views.MixedPage),
+        "auto" or "自动" => typeof(Views.AutoPage),
+        "breath" or "呼吸灯" => typeof(Views.BreathPage),
+        "settings" or "设置" => typeof(Views.SettingsPage),
+        _ => null,
+    };
+
     protected override void OnStartup(System.Windows.StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -33,6 +49,11 @@ public partial class App : System.Windows.Application
                 SimulationSelfTest.Run();
                 Shutdown(0);
                 return;
+            }
+
+            if (mode is "--page" && e.Args.Length > 1)
+            {
+                StartupPageType = MapStartupPage(e.Args[1]);
             }
         }
 
