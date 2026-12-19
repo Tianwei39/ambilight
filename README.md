@@ -31,7 +31,7 @@ STM32H743 + WS2812B 双通道电视氛围灯：PC 端（C# / WPF）抓取屏幕�
 - `payload` = 188 × 2 × 3 = 1128 字节（CH_A 188 颗 + CH_B 188 颗，GRB 各 3 字节）
 - 整帧 1133 字节
 - `crc8`：CRC-8/ATM（poly 0x07，init 0），覆盖 len + payload
-- 命令：`0x01` UPDATE（下发帧）、`0x02` INFO（读版本信息）
+- 命令：`0x01` UPDATE（下发帧）、`0x02` INFO（读版本信息）、`0x03` OUTPUT（`[0x03, on]`：1 = 恢复输出，0 = 关灯静默——固件清空灯带并忽略数据帧）
 - 串口：115200 8N1，USB CDC
 
 ## 固件要点

@@ -211,7 +211,11 @@ public sealed class AmbilightEngine : IDisposable
 
         // T3：帧在这里交给串口发送（不含 SendFrame 内部的串口传输/协议耗时）。
         long handoffTimestamp = Stopwatch.GetTimestamp();
-        _host.Serial.SendFrame(outputA, outputB);
+        if (!_host.LightsSilent)
+        {
+            _host.Serial.SendFrame(outputA, outputB);
+        }
+
         RecordFrontEndLatency(spectrum, handoffTimestamp);
 
         CountOutputFrame();

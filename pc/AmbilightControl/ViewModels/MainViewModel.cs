@@ -35,6 +35,12 @@ public partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _isRunning;
 
+    /// <summary>关灯静默开关（状态栏）。</summary>
+    [ObservableProperty]
+    private bool _lightsOff;
+
+    private bool _lightsSync;
+
     public MainViewModel(AppHost host)
     {
         _host = host;
@@ -47,10 +53,27 @@ public partial class MainViewModel : ObservableObject, IDisposable
         Refresh();
     }
 
+    partial void OnLightsOffChanged(bool value)
+    {
+        if (_lightsSync)
+        {
+            return;
+        }
+
+        _host.SetLightsSilent(value);
+    }
+
     public void Refresh()
     {
         SerialService serial = _host.Serial;
         IsRunning = _host.Engine.IsRunning;
+
+        if (LightsOff != _host.LightsSilent)
+        {
+            _lightsSync = true;
+            LightsOff = _host.LightsSilent;
+            _lightsSync = false;
+        }
 
         if (serial.IsConnected)
         {

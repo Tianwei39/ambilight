@@ -45,6 +45,7 @@ extern "C" {
 /* 命令号 */
 #define PROTO_CMD_UPDATE        0x01u /* [0x01, size(4LE), crc32(4LE)] 进入在线升级 */
 #define PROTO_CMD_INFO          0x02u /* 查询固件版本 / bank swap 状态 */
+#define PROTO_CMD_OUTPUT        0x03u /* [0x03, on] 1=正常输出, 0=关灯静默(清空灯带并忽略数据帧) */
 
 /* 解析状态 */
 #define PROTO_ST_WAIT_SOF       0u

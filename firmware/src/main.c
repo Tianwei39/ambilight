@@ -28,7 +28,7 @@
 #include <string.h>
 
 /* 固件版本, 开机和 INFO 命令里都会报 */
-#define FW_VERSION "v75"
+#define FW_VERSION "v76"
 
 /* Private variables ---------------------------------------------------------*/
 
@@ -45,6 +45,7 @@ DMA_HandleTypeDef hdma_spi3_tx;   /* SPI3_TX -> DMA1 Stream3 */
 
 static proto_parser_t s_parser;          /* 帧解析器 */
 static uint8_t        s_frame_pending;   /* 收到有效帧, 等灯带空闲后下发 */
+static uint8_t        s_output_enabled = 1u; /* 1=正常输出, 0=关灯静默(忽略数据帧) */
 
 /* Private function prototypes -----------------------------------------------*/
 
@@ -157,9 +158,17 @@ int main(void)
 
       if (r == 1u)
       {
-        /* 校验通过: 帧已写进 ws2812 的 RGB 缓冲, 标记待刷新 */
-        s_frame_pending = 1;
-        demo_note_frame();
+        if (s_output_enabled)
+        {
+          /* 校验通过: 帧已写进 ws2812 的 RGB 缓冲, 标记待刷新 */
+          s_frame_pending = 1;
+          demo_note_frame();
+        }
+        else
+        {
+          /* 静默(关灯): 忽略数据帧, 保持全黑 */
+          memset(ws2812_frame(), 0, WS2812_FRAME_BYTES);
+        }
       }
       else if (r == 2u)
       {
@@ -191,6 +200,19 @@ int main(void)
         else if ((clen >= 1u) && (cmd[0] == PROTO_CMD_INFO))
         {
           print_info();
+        }
+        else if ((clen >= 2u) && (cmd[0] == PROTO_CMD_OUTPUT))
+        {
+          s_output_enabled = (cmd[1] != 0u) ? 1u : 0u;
+
+          if (s_output_enabled == 0u)
+          {
+            memset(ws2812_frame(), 0, WS2812_FRAME_BYTES);
+          }
+
+          s_frame_pending = 1;
+          demo_note_frame();
+          printf("\r\n[out] %s\r\n", s_output_enabled ? "on" : "off");
         }
       }
     }
@@ -233,8 +255,11 @@ int main(void)
       }
     }
 
-    /* ---- 2 秒没数据就跑 demo ---- */
-    demo_tick();
+    /* ---- 2 秒没数据就跑 demo（静默时不许亮） ---- */
+    if (s_output_enabled)
+    {
+      demo_tick();
+    }
   }
 }
 

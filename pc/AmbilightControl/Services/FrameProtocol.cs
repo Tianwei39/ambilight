@@ -43,6 +43,19 @@ public static class FrameProtocol
         return crc;
     }
 
+    /// <summary>构造命令帧：payload = [cmd, args...]（如 0x03 静默/恢复）。</summary>
+    public static byte[] BuildCommandFrame(params byte[] payload)
+    {
+        byte[] frame = new byte[payload.Length + 5];
+        frame[0] = Header;
+        frame[1] = (byte)(payload.Length & 0xFF);
+        frame[2] = (byte)(payload.Length >> 8);
+        payload.CopyTo(frame, 3);
+        frame[payload.Length + 3] = ComputeCrc8(frame.AsSpan(1, payload.Length + 2));
+        frame[payload.Length + 4] = Tail;
+        return frame;
+    }
+
     /// <summary>按协议把两路颜色组装成完整帧。</summary>
     public static byte[] BuildFrame(ReadOnlySpan<byte> channelA, ReadOnlySpan<byte> channelB)
     {

@@ -66,6 +66,21 @@ public sealed class AppHost : IDisposable
     /// <summary>页面参数预设。</summary>
     public PresetService Presets { get; }
 
+    /// <summary>关灯静默：true = 已给固件发静默命令，固件忽略数据帧、上位机也不再发帧。</summary>
+    public bool LightsSilent { get; private set; }
+
+    /// <summary>开/关灯静默（0x03 命令，payload[1]=1 恢复 / 0 静默）。</summary>
+    public void SetLightsSilent(bool silent)
+    {
+        if (LightsSilent == silent)
+        {
+            return;
+        }
+
+        LightsSilent = silent;
+        Serial.WriteRaw(FrameProtocol.BuildCommandFrame(0x03, silent ? (byte)0 : (byte)1));
+    }
+
     /// <summary>系统媒体播放状态（GSMTC）。</summary>
     public MediaSessionService MediaSession { get; }
 
@@ -99,10 +114,20 @@ public sealed class AppHost : IDisposable
 
     public void Start()
     {
+        Serial.StateChanged += OnSerialStateChanged;
         Audio.Start();
         MediaSession.Start();
         Engine.Start();
         _reconnectTimer ??= new Timer(_ => TryReconnect(), null, 3000, 3000);
+    }
+
+    private void OnSerialStateChanged(object? sender, EventArgs e)
+    {
+        // 重连/重启后固件默认是输出开启，静默状态要重新下发
+        if (LightsSilent && Serial.IsConnected)
+        {
+            Serial.WriteRaw(FrameProtocol.BuildCommandFrame(0x03, 0));
+        }
     }
 
     private void TryReconnect()
