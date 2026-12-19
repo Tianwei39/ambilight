@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambilight 延时测试 · 换页</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #hint {
+    position: fixed; left: 0; right: 0; bottom: 14px; text-align: center;
+    color: #aaa; font: 500 18px/1.4 system-ui, "Microsoft YaHei", sans-serif;
+    text-shadow: 0 0 6px #000; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hint">空格/→ 下一页 · ← 上一页 · P 暂停 · F 全屏 · +/- 调每页时长 · H 隐藏提示</div>
+<script>
+(function () {
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const hint = document.getElementById('hint');
+
+  // 每页：solid = 整屏纯色；grid = 16×9 彩色宫格（shift 为色相偏移）
+  const PAGES = [
+    { type: 'solid', color: '#ff0000', name: '整屏 红' },
+    { type: 'solid', color: '#00ff00', name: '整屏 绿' },
+    { type: 'solid', color: '#0000ff', name: '整屏 蓝' },
+    { type: 'solid', color: '#ffffff', name: '整屏 白' },
+    { type: 'solid', color: '#000000', name: '整屏 黑' },
+    { type: 'grid', shift: 0.00, name: '彩色宫格（原）' },
+    { type: 'grid', shift: 0.50, name: '彩色宫格（补色）' },
+    { type: 'grid', shift: 0.25, name: '彩色宫格（+90°）' }
+  ];
+
+  const params = new URLSearchParams(location.search);
+  let intervalMs = Math.max(100, parseInt(params.get('ms') || '1000', 10) || 1000);
+  let page = 0;
+  let paused = false;
+  let showHint = !params.has('nohint');
+  let lastSwitch = performance.now();
+  let acc = 0;
+  let last = performance.now();
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(window.innerWidth * dpr);
+    cv.height = Math.round(window.innerHeight * dpr);
+    draw();
+  }
+
+  function hsv(h, s, v) {
+    const f = (n) => {
+      const k = (n + h * 6) % 6;
+      return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+    };
+    return [Math.round(f(5) * 255), Math.round(f(3) * 255), Math.round(f(1) * 255)];
+  }
+
+  function draw() {
+    const W = cv.width, H = cv.height;
+    const p = PAGES[page];
+    if (p.type === 'solid') {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      const cols = 16, rows = 9;
+      const cw = W / cols, ch = H / rows;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const hue = ((c / cols) + (r / (rows * 2)) + p.shift) % 1;
+          const [rr, gg, bb] = hsv(hue, 1, 1);
+          ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
+          ctx.fillRect(Math.floor(c * cw), Math.floor(r * ch), Math.ceil(cw) + 1, Math.ceil(ch) + 1);
+        }
+      }
+      // 黑色网格线
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = Math.max(2, W / 640);
+      for (let c = 0; c <= cols; c++) { ctx.beginPath(); ctx.moveTo(c * cw, 0); ctx.lineTo(c * cw, H); ctx.stroke(); }
+      for (let r = 0; r <= rows; r++) { ctx.beginPath(); ctx.moveTo(0, r * ch); ctx.lineTo(W, r * ch); ctx.stroke(); }
+    }
+
+    // 居中大编号（只在屏幕中间，不碰四边采样带）
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const fs = Math.round(H * 0.28);
+    ctx.font = `700 ${fs}px system-ui, "Microsoft YaHei", sans-serif`;
+    ctx.lineWidth = Math.round(fs * 0.06);
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.fillStyle = '#ffffff';
+    const text = String(page + 1);
+    ctx.strokeText(text, W / 2, H / 2);
+    ctx.fillText(text, W / 2, H / 2);
+
+    const sub = `${PAGES[page].name} · ${intervalMs} ms/页 · ${page + 1}/${PAGES.length}`;
+    ctx.font = `500 ${Math.round(H * 0.028)}px system-ui, "Microsoft YaHei", sans-serif`;
+    ctx.lineWidth = Math.round(H * 0.006);
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.strokeText(sub, W / 2, H * 0.5 + fs * 0.78);
+    ctx.fillText(sub, W / 2, H * 0.5 + fs * 0.78);
+    ctx.restore();
+  }
+
+  function next(delta) {
+    page = (page + delta + PAGES.length) % PAGES.length;
+    lastSwitch = performance.now();
+    acc = 0;
+    draw();
+  }
+
+  function tick(now) {
+    const dt = now - last;
+    last = now;
+    if (!paused) {
+      acc += dt;
+      if (acc >= intervalMs) { acc = 0; page = (page + 1) % PAGES.length; lastSwitch = now; }
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  addEventListener('resize', resize);
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowRight') { next(1); e.preventDefault(); }
+    else if (e.code === 'ArrowLeft') { next(-1); e.preventDefault(); }
+    else if (e.key === 'p' || e.key === 'P') { paused = !paused; }
+    else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    else if (e.key === '+' || e.key === '=') { intervalMs = Math.max(100, intervalMs - 250); }
+    else if (e.key === '-' || e.key === '_') { intervalMs = Math.min(5000, intervalMs + 250); }
+    else if (e.key === 'h' || e.key === 'H') { showHint = !showHint; hint.style.display = showHint ? '' : 'none'; }
+  });
+
+  hint.style.display = showHint ? '' : 'none';
+  resize();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
