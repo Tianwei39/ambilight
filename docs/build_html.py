@@ -12,6 +12,14 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE / '说明书.md'
 OUT = HERE / 'index.html'
 
+# 效果图（webp）→ 原始 mp4（网页版用 <video> 播，画质 = 原始 1080p/30fps）
+EFFECT_VIDEO = {
+    'led-screen': 'VID_20261219_172429',
+    'led-music': 'VID_20261219_172642',
+    'led-level': 'VID_20261219_172720',
+    'led-breath': 'VID_20261219_172759',
+}
+
 CSS = """
 :root { color-scheme: dark; --bg:#0e1116; --panel:#161b22; --border:#2a313c; --text:#e6edf3; --muted:#9aa7b4; --accent:#58b7ff; }
 * { box-sizing: border-box; }
@@ -45,6 +53,7 @@ th { background: var(--panel); }
 code { background: #1d2632; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
 pre { background: #0b0e13; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow: auto; }
 pre code { background: none; padding: 0; }
+video.clip { display: block; width: 100%; max-width: 100%; border-radius: 10px; border: 1px solid var(--border); margin: 14px 0 6px; background: #000; }
 blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--panel);
   color: var(--muted); border-radius: 0 8px 8px 0; }
 hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
@@ -73,6 +82,24 @@ def build_toc(tokens):
     return '\n'.join(out)
 
 
+def replace_effect_images(html: str, standalone: bool) -> str:
+    """把效果示意图的 <img> 换成 <video>（网页版用原视频，单文件版用压缩 mp4 内嵌）。"""
+    def repl(m):
+        name = m.group(1)
+        vid = EFFECT_VIDEO.get(name)
+        if not vid:
+            return m.group(0)
+        if standalone:
+            path = HERE / 'video' / 'compact' / f'{name}.mp4'
+            data = base64.b64encode(path.read_bytes()).decode('ascii')
+            return ('<video class="clip" autoplay loop muted playsinline controls preload="metadata">'
+                    f'<source src="data:video/mp4;base64,{data}" type="video/mp4"></video>')
+        return ('<video class="clip" autoplay loop muted playsinline controls preload="metadata">'
+                f'<source src="video/{vid}.mp4" type="video/mp4"></video>')
+
+    return re.sub(r'<p><img alt="[^"]*" src="images/effect/(led-[a-z]+)\.webp" /></p>', repl, html)
+
+
 def inline_images(html: str) -> str:
     """把 <img src="images/..."> 换成 base64 data URI，得到单文件 HTML。"""
     def repl(m):
@@ -92,6 +119,7 @@ def main():
     text = SRC.read_text(encoding='utf-8')
     md = markdown.Markdown(extensions=['tables', 'fenced_code', 'toc', 'sane_lists'])
     body = md.convert(text)
+    body = replace_effect_images(body, standalone)
     if standalone:
         body = inline_images(body)
     toc = build_toc(md.toc_tokens)

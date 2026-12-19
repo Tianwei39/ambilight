@@ -37,6 +37,7 @@ th { background: var(--panel); }
 code { background: #1d2632; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
 pre { background: #0b0e13; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow: auto; }
 pre code { background: none; padding: 0; }
+video.clip { display: block; width: 100%; max-width: 100%; border-radius: 10px; border: 1px solid var(--border); margin: 14px 0 6px; background: #000; }
 blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--panel);
   color: var(--muted); border-radius: 0 8px 8px 0; }
 hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
@@ -341,13 +342,13 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
 <hr />
 <h2 id="7">7. 最终效果</h2>
 <p>电视四边灯带跟着屏幕画面/声音变色（动画 WebP，原视频在 <code>docs/video/*.mp4</code>）。</p>
-<p><img alt="屏幕取色效果" src="images/effect/led-screen.webp" /></p>
+<video class="clip" autoplay loop muted playsinline controls preload="metadata"><source src="video/VID_20261219_172429.mp4" type="video/mp4"></video>
 <p><em>▲ 屏幕取色：电视上放彩色宫格测试页，四边灯带跟着变；屏幕「6」对应第 6 页（整屏白）</em></p>
-<p><img alt="音乐律动效果" src="images/effect/led-music.webp" /></p>
+<video class="clip" autoplay loop muted playsinline controls preload="metadata"><source src="video/VID_20261219_172642.mp4" type="video/mp4"></video>
 <p><em>▲ 音乐律动（声音-频谱模式）：频谱条随音乐起伏，灯带跟着变色</em></p>
-<p><img alt="电平显示效果" src="images/effect/led-level.webp" /></p>
+<video class="clip" autoplay loop muted playsinline controls preload="metadata"><source src="video/VID_20261219_172720.mp4" type="video/mp4"></video>
 <p><em>▲ 电平显示（声音-增益页）：总电平驱动上下沿从中间向两边扩散 + 左右竖条</em></p>
-<p><img alt="呼吸灯效果" src="images/effect/led-breath.webp" /></p>
+<video class="clip" autoplay loop muted playsinline controls preload="metadata"><source src="video/VID_20261219_172759.mp4" type="video/mp4"></video>
 <p><em>▲ 呼吸灯模式：整条灯带低亮度呼吸 + 色相轮换</em></p>
 <hr />
 <h2 id="8">8. 常见问题与踩过的坑</h2>
