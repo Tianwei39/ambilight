@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电视氛围灯 · 软硬件说明书</title>
+<style>
+:root { color-scheme: dark; --bg:#0e1116; --panel:#161b22; --border:#2a313c; --text:#e6edf3; --muted:#9aa7b4; --accent:#58b7ff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.75 "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; max-width: 1500px; margin: 0 auto; }
+nav.side { width: 270px; flex: 0 0 270px; padding: 28px 14px 40px 22px; position: sticky; top: 0;
+  max-height: 100vh; overflow: auto; border-right: 1px solid var(--border); font-size: 13px; }
+nav.side .brand { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+nav.side .brand small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 4px; }
+nav.side ul { list-style: none; padding-left: 0; margin: 4px 0; }
+nav.side li { margin: 2px 0; }
+nav.side a { color: var(--muted); display: block; padding: 3px 6px; border-radius: 6px; }
+nav.side a:hover { color: var(--text); background: var(--panel); text-decoration: none; }
+nav.side li.lv3 { padding-left: 14px; }
+nav.side li.lv4 { padding-left: 26px; }
+main { flex: 1; min-width: 0; padding: 30px 46px 90px; }
+h1 { font-size: 30px; margin: 0 0 8px; line-height: 1.35; }
+h2 { font-size: 22px; margin: 46px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+h3 { font-size: 17px; margin: 28px 0 10px; }
+h4 { font-size: 15px; margin: 22px 0 8px; }
+p { margin: 10px 0; }
+img { display: block; max-width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+p > img { margin: 14px 0 6px; }
+em { color: var(--muted); font-style: normal; font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14px; }
+th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--panel); }
+code { background: #1d2632; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+pre { background: #0b0e13; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow: auto; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--panel);
+  color: var(--muted); border-radius: 0 8px 8px 0; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
+.top { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.top a { color: var(--muted); }
+@media (max-width: 900px) {
+  .layout { flex-direction: column; }
+  nav.side { position: static; width: auto; flex: none; max-height: none; border-right: 0;
+    border-bottom: 1px solid var(--border); padding: 16px 18px; }
+  main { padding: 18px 18px 60px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="side">
+    <div class="brand">电视氛围灯<small>Ambilight Control · 说明书</small></div>
+    <ul><li class="lv2"><a href="#_1">电视氛围灯 · 软硬件说明书</a></li>
+<ul>
+<li class="lv3"><a href="#1">1. 一句话与系统组成</a></li>
+<ul>
+<li class="lv4"><a href="#_2">系统框图</a></li>
+</ul>
+<li class="lv3"><a href="#2">2. 灯带布局</a></li>
+<li class="lv3"><a href="#3">3. 硬件工作</a></li>
+<ul>
+<li class="lv4"><a href="#31">3.1 控制板</a></li>
+<li class="lv4"><a href="#32">3.2 数据链路与电平转换</a></li>
+<li class="lv4"><a href="#33">3.3 电源与注电</a></li>
+<li class="lv4"><a href="#34">3.4 装到电视上</a></li>
+</ul>
+<li class="lv3"><a href="#4">4. 下位机固件</a></li>
+<ul>
+<li class="lv4"><a href="#41">4.1 串口协议</a></li>
+<li class="lv4"><a href="#42-spi-dma-ws2812c">4.2 SPI + DMA 驱动（ws2812.c）</a></li>
+<li class="lv4"><a href="#43-demo">4.3 开机 demo</a></li>
+<li class="lv4"><a href="#44-bank">4.4 双 bank 在线升级</a></li>
+</ul>
+<li class="lv3"><a href="#5">5. 上位机界面说明</a></li>
+<ul>
+<li class="lv4"><a href="#51">5.1 连接</a></li>
+<li class="lv4"><a href="#52">5.2 屏幕（屏幕取色）</a></li>
+<li class="lv4"><a href="#53-">5.3 声音-频谱</a></li>
+<li class="lv4"><a href="#54-">5.4 声音-增益</a></li>
+<li class="lv4"><a href="#55">5.5 混合</a></li>
+<li class="lv4"><a href="#56">5.6 自动</a></li>
+<li class="lv4"><a href="#57">5.7 呼吸灯</a></li>
+<li class="lv4"><a href="#58">5.8 设置</a></li>
+</ul>
+<li class="lv3"><a href="#6">6. 快速上手</a></li>
+<li class="lv3"><a href="#7">7. 最终效果</a></li>
+<li class="lv3"><a href="#8">8. 常见问题与踩过的坑</a></li>
+<ul>
+<li class="lv4"><a href="#81-pwmdma">8.1 早期 PWM+DMA 方案会闪</a></li>
+<li class="lv4"><a href="#82-1">8.2 第 1 颗灯珠永远亮绿</a></li>
+<li class="lv4"><a href="#83">8.3 频谱“趴在底下”</a></li>
+<li class="lv4"><a href="#84">8.4 选了“系统回环”但说话时频谱也在动</a></li>
+<li class="lv4"><a href="#85">8.5 灯带末端发暗 / 颜色发黄</a></li>
+<li class="lv4"><a href="#86">8.6 第一次连不上</a></li>
+</ul>
+<li class="lv3"><a href="#9">9. 仓库结构</a></li>
+<li class="lv3"><a href="#10">10. 待补图片清单</a></li>
+</ul></ul>
+    <div class="top" style="margin-top:18px">
+      <a href="https://github.com/Tianwei39/ambilight">GitHub 仓库</a>
+    </div>
+  </nav>
+  <main>
+    <div class="top"><a href="https://github.com/Tianwei39/ambilight">Tianwei39/ambilight</a> · docs/说明书.md</div>
+<h1 id="_1">电视氛围灯 · 软硬件说明书</h1>
+<blockquote>
+<p>STM32H743 + WS2812B 双通道电视氛围灯 —— 从灯带布局、电平转换与供电、固件、上位机到最终效果的完整说明。
+文中带 📷 <strong>待补图</strong> 的地方是留给实物/效果照片的位置，路径已写好，补图后 Markdown 直接显示。</p>
+</blockquote>
+<hr />
+<h2 id="1">1. 一句话与系统组成</h2>
+<p>在电视背面贴一圈 WS2812B 灯带，PC 抓屏幕画面（或系统声音 / 麦克风）实时取色，
+经 USB 串口把颜色帧发给挂电视后面的 MCU，MCU 用 SPI + DMA 驱动两路灯带，30 ms 内跟手变光。</p>
+<table>
+<thead>
+<tr>
+<th>组成</th>
+<th>说明</th>
+<th>图</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>灯带</td>
+<td>WS2812B 5V，2 路 × 188 颗 = <strong>376 颗</strong></td>
+<td>待补</td>
+</tr>
+<tr>
+<td>控制板</td>
+<td>Boring-Tech STM32H743VIT6 PRO（HSE 25 MHz / 480 MHz / VOS0）</td>
+<td>✅ 3.1</td>
+</tr>
+<tr>
+<td>电平转换板</td>
+<td>3.3V→5V 电平转换模块（74AHCT125 类）</td>
+<td>✅ 3.2</td>
+</tr>
+<tr>
+<td>电源</td>
+<td>5V 30A 开关电源</td>
+<td>待补</td>
+</tr>
+<tr>
+<td>PC</td>
+<td>Windows 10/11，运行 <code>AmbilightControl.exe</code>（.NET 8 WPF）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>连接</td>
+<td>USB CDC 串口 115200 8N1（PC ↔ MCU）</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_2">系统框图</h3>
+<pre><code> ┌──────────────────────── PC（Windows） ────────────────────────┐
+ │  屏幕采集（DXGI Desktop Duplication） ─┐                        │
+ │  音频采集（WASAPI 回环 / 麦克风 / 混合）├→ 取色/映射 → 协议组帧  │
+ │  系统媒体会话（GSMTC，自动模式判定）  ─┘        │ 60 fps 串口下沉 │
+ └───────────────────────────────────────────────┼────────────────┘
+                                                 │ USB CDC 115200
+ ┌──────────────────────── 电视背面 ──────────────▼────────────────┐
+ │  STM32H743 ──SPI1+DMA(PB5)──┐   ┌── SPI3+DMA(PC12)              │
+ │  （固件 ws2812.c）           │   │                               │
+ │   74AHCT125 3.3V→5V 电平转换 │   │  （带 330Ω 串联电阻）          │
+ │        ▼                     ▼                                 │
+ │   CH_A：上沿 111 + 左沿 77   CH_B：右沿 77 + 下沿 111            │
+ │   （每路 188 颗，起点都在电视右上角、MCU 旁边）                  │
+ │   5V 30A 电源 → 4 个注电点（四边各一）                          │
+ └────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><img alt="系统接线实物" src="images/hw/wiring-overview.jpg" /></p>
+<p><em>▲ 待补图 <code>docs/images/hw/wiring-overview.jpg</code>：电视背面整机接线（MCU 板、电平转换板、电源、灯带注电点）</em></p>
+<hr />
+<h2 id="2">2. 灯带布局</h2>
+<p>每路 188 颗，共 376 颗。MCU 装在电视<strong>右上角</strong>，两路灯带的起点都在这附近，走线最短：</p>
+<ul>
+<li><strong>CH_A</strong>：上沿 <strong>111</strong> 颗（右→左）+ 左沿 <strong>77</strong> 颗（上→下）</li>
+<li><strong>CH_B</strong>：右沿 <strong>77</strong> 颗（上→下）+ 下沿 <strong>111</strong> 颗（右→左）</li>
+</ul>
+<p>上位机采样方向与灯带方向严格一一对应：屏幕<strong>上边从右往左</strong>、<strong>下边从右往左</strong>、左右两边从上往下，
+这样屏幕上某个位置的颜色就会落到灯带上同一位置。</p>
+<p><img alt="灯带布局示意" src="images/hw/layout.jpg" /></p>
+<p><em>▲ 待补图 <code>docs/images/hw/layout.jpg</code>：四边灯带布局示意 / 电视背面灯带贴装照片</em></p>
+<hr />
+<h2 id="3">3. 硬件工作</h2>
+<h3 id="31">3.1 控制板</h3>
+<p>Boring-Tech <strong>STM32H743VIT6 PRO</strong> 核心板：
+- HSE 25 MHz 外部晶振，主频 480 MHz，VOS0 电压等级
+- 两路 SPI 输出：<strong>SPI1 → PB5</strong>（AF5，CH_A）、<strong>SPI3 → PC12</strong>（AF6，CH_B）
+- 板载 USB CDC 作为 PC 通信口
+- 3.3V IO；灯带是 5V 器件，数据线必须经过电平转换</p>
+<p><img alt="控制板实物" src="images/hw/mcu-board.jpg" /></p>
+<p><em>▲ STM32H743 核心板（Boring-Tech H743VIT6 PRO）：板载 USB-C、K_RST / K_BOOT / K_USER 按键和摄像头/TFT 座；右侧排针引出 PB5 / PC12 等 IO</em></p>
+<h3 id="32">3.2 数据链路与电平转换</h3>
+<ul>
+<li>3.3V 的 SPI MOSI 直接进 5V WS2812B 会“高电平不够高”，所以每路加一级 <strong>3.3V→5V 电平转换板</strong>（74AHCT125 类四路电平转换模块，VCC = 5V，<code>/OE</code> 接地常开）</li>
+<li>每个输出串 <strong>330 Ω</strong>，抑制反射与过冲</li>
+<li><strong>必须共地</strong>：MCU 的 GND、转换板 GND、电源 GND 连在一起</li>
+<li>转换板 VCC 旁并 0.1 µF 去耦；电源入口并 1000 µF/10V 电解</li>
+</ul>
+<p><img alt="电平转换板" src="images/hw/level-shifter.jpg" /></p>
+<p><em>▲ 万用板上的 74AHCT125 电平转换（左边）：输入端接 MCU 的 3.3V 数据，输出串 330Ω 去灯带，和 MCU 共地</em></p>
+<h3 id="33">3.3 电源与注电</h3>
+<ul>
+<li><strong>5V 30A</strong> 电源，约 150 W；376 颗 × 60 mA 满功率约 22.6 A</li>
+<li>灯带<strong>四边各留一个注电点</strong>（直接并到 5V 电源），避免长灯带末端压降发暗</li>
+<li>电源线、地线要够粗</li>
+<li>上位机里有<strong>功率上限</strong>参数（按满功率百分比限幅），默认 70%，防止电源过载</li>
+</ul>
+<p><img alt="电源与注电" src="images/hw/power-supply.jpg" /></p>
+<p><em>▲ 待补图 <code>docs/images/hw/power-supply.jpg</code>：5V 30A 电源与注电点实物</em></p>
+<h3 id="34">3.4 装到电视上</h3>
+<p><img alt="电视背面安装" src="images/hw/installed-back.jpg" /></p>
+<p><em>▲ 待补图 <code>docs/images/hw/installed-back.jpg</code>：电视背面整体安装（灯带贴四边、控制盒固定、走线整理）</em></p>
+<hr />
+<h2 id="4">4. 下位机固件</h2>
+<p>源码在 <code>firmware/</code>（PlatformIO 工程，<code>devebox_h743vitx</code> 板型）。</p>
+<h3 id="41">4.1 串口协议</h3>
+<p>帧格式：</p>
+<pre><code>0xA5 | len_lo len_hi(LE) | payload | crc8 | 0x5A
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0xA5</code></td>
+<td>帧头</td>
+</tr>
+<tr>
+<td><code>len</code></td>
+<td>payload 长度（2 字节小端）</td>
+</tr>
+<tr>
+<td><code>payload</code></td>
+<td>1128 字节 = CH_A 188 颗 + CH_B 188 颗（GRB 各 3 字节）</td>
+</tr>
+<tr>
+<td><code>crc8</code></td>
+<td>CRC-8/ATM（poly 0x07，init 0），覆盖 len + payload</td>
+</tr>
+<tr>
+<td><code>0x5A</code></td>
+<td>帧尾</td>
+</tr>
+</tbody>
+</table>
+<p>整帧 <strong>1133 字节</strong>；命令字 <code>0x01</code> = 下发帧（UPDATE），<code>0x02</code> = 读版本信息（INFO）。</p>
+<h3 id="42-spi-dma-ws2812c">4.2 SPI + DMA 驱动（<code>ws2812.c</code>）</h3>
+<ul>
+<li>SPI 时钟 <strong>2.4 MHz</strong>，<strong>3 位编码</strong>：<code>0</code> = <code>100</code>、<code>1</code> = <code>110</code>（2.4 MHz 下每位 0.417 µs，满足 WS2812 0.4/0.8 µs ±150 ns）</li>
+<li>每帧每路 <code>188 × 24 × 3 + 3</code> 个 SPI 位 → <strong>1693 字节</strong></li>
+<li>帧头先塞 <strong>3 个 0 SPI 位</strong>，吸收 STM32H7 SPI 使能后第一位被拉长的现象（见 8.2）</li>
+<li><code>HAL_SPI_Transmit_DMA()</code> 发送，两路都完成（<code>HAL_SPI_TxCpltCallback</code>）后保持 <strong>280 µs</strong> 复位再发下一帧</li>
+<li>缓冲放在 AXI SRAM（DMA1 可达），D-Cache 未开</li>
+</ul>
+<h3 id="43-demo">4.3 开机 demo</h3>
+<p>上电后 2 秒内没有收到有效帧，就先跑结构化 demo（上沿 111 白 + 左沿 77 黄 / 右沿 77 蓝 + 下沿 111 红），
+用来验证两路都通、布局方向正确；收到上位机帧后自动让位。</p>
+<h3 id="44-bank">4.4 双 bank 在线升级</h3>
+<p><code>update.c</code>：通过 <code>PROTO_CMD_UPDATE</code> 接收 <code>.bin</code> 固件，写入另一块 Flash（固定 BANK_2），CRC32 校验通过后 SWAP_BANK 并重启。
+升级期间暂停出帧，完成后自动恢复。</p>
+<p><img alt="固件升级界面" src="images/ui/settings.png" /></p>
+<p><em>▲ 上图即「设置 → 固件升级」所在页面，选择 <code>.bin</code> 后点开始升级</em></p>
+<hr />
+<h2 id="5">5. 上位机界面说明</h2>
+<p>主窗口左侧是导航，底部状态栏显示连接状态、软件延时、当前模式和帧率。
+所有参数<strong>改完立即生效并自动保存</strong>到 <code>%APPDATA%\AmbilightControl\config.json</code>。</p>
+<p>通用交互：
+- <strong>滑块</strong>：鼠标停在滑块上<strong>滚轮</strong>即可一格一格调（步长 = 该滑块的 SmallChange）
+- <strong>预设</strong>：每个模式页顶部有「预设」下拉 + 名字框 + 「设为默认」；5 个槽位，改参数会自动写回当前槽
+- <strong>模式开关</strong>：每个模式页标题左边有一个拨动开关，打开即切到该模式（当前模式的开关关不掉）</p>
+<h3 id="51">5.1 连接</h3>
+<p>选择串口（COM 口）和波特率，连接 / 断开；支持自动重连；下方可运行协议自检。</p>
+<p><img alt="连接页" src="images/ui/connection.png" /></p>
+<h3 id="52">5.2 屏幕（屏幕取色）</h3>
+<p>左：屏幕四边采样预览（高亮虚线框 = 上下/左右采样带）；右：采样状态 + 采样参数。</p>
+<ul>
+<li><strong>上下采样带厚度</strong>：屏幕上、下两条采样带占屏幕高度的比例</li>
+<li><strong>左右采样带厚度</strong>：左右两条采样带占屏幕宽度的比例</li>
+<li><strong>上下黑边（采样带内收）</strong>：电影上下有黑边时把上下采样带往里收，跳过黑边</li>
+<li><strong>帧间平滑</strong>：0 为完全跟随画面，数值越大过渡越柔和</li>
+<li>右侧显示采集帧率与分辨率（GPU 降采样到 160×90 再逐段取平均，CPU 占用很低）</li>
+</ul>
+<p><img alt="屏幕页" src="images/ui/screen.png" /></p>
+<h3 id="53-">5.3 声音-频谱</h3>
+<p>顶部是实时频谱（频谱条高度 = 原始 dB 映射），下方是 FFT 点数、频率范围、频段分布/数量、上升/回落平滑（attack/release）。</p>
+<ul>
+<li><strong>FFT 点数</strong>：512 / 1024 / 2048，越大分辨率越高、窗长越长</li>
+<li><strong>最低 / 最高频率</strong>：如 60 Hz ~ 16 kHz</li>
+<li><strong>频段分布</strong>：对数 / 线性</li>
+<li><strong>频段数</strong>：16 / 32 / 64</li>
+<li><strong>上升平滑 / 回落平滑</strong>：越大越跟手慢（这俩拉太高频谱会像“趴在底下”）</li>
+</ul>
+<p><img alt="声音-频谱页" src="images/ui/sound-spectrum.png" /></p>
+<h3 id="54-">5.4 声音-增益</h3>
+<ul>
+<li><strong>音频状态</strong>：总电平（dBFS）、节拍、采集状态、采集设备、采样格式、当前频谱参数摘要</li>
+<li><strong>音源</strong>：采集方式（系统输出（回环） / 麦克风 / 混合）、回环设备、录音设备（默认优先 EM-01 测量麦）</li>
+<li><strong>律动参数</strong>：灵敏度（越高灯带越亮）、节拍阈值、节拍闪光</li>
+<li><strong>电平显示</strong>：<strong>平均时长</strong>（最近 N 秒滑动平均当参考）、<strong>参考点</strong>（平均值在 0~1 量程里的位置）</li>
+<li><strong>前端软件延时</strong>：T1→T2（FFT/处理）、T2→T3（组帧/调度）、T1→T3 总软件延时</li>
+</ul>
+<p><img alt="声音-增益页" src="images/ui/sound-gain.png" /></p>
+<h3 id="55">5.5 混合</h3>
+<p>屏幕取色 × 声音增益：基础增益 + 总电平 × 电平增益，再叠加节拍闪光。</p>
+<p><img alt="混合页" src="images/ui/mixed.png" /></p>
+<h3 id="56">5.6 自动</h3>
+<p>自动判定当前在干什么：
+1. 系统媒体会话（GSMTC）里<strong>在放视频</strong> → 屏幕取色
+2. <strong>在放音乐</strong> → 频谱
+3. 都没有 → 回环/麦克风<strong>电平显示</strong>
+4. 系统拿不到媒体会话时，回退到「视频判定阈值（画面变化强度）」和「音乐判定阈值（回环电平 dBFS）」</p>
+<p>页面上方显示当前的媒体状态（正在播放视频/音乐：应用 · 标题）。</p>
+<p><img alt="自动页" src="images/ui/auto.png" /></p>
+<h3 id="57">5.7 呼吸灯</h3>
+<p>整条灯带低亮度呼吸 + 色相缓慢轮换：低亮度段逐帧变化（不卡顿），高亮度段放慢，谷底到 0；
+周期（默认 7 s）与峰值（默认 0.55）可调。</p>
+<p><img alt="呼吸灯页" src="images/ui/breath.png" /></p>
+<h3 id="58">5.8 设置</h3>
+<p>亮度、伽马、功率上限、目标帧率、行为（串口自动重连 / 关闭最小化到托盘 / 启动最小化）、固件升级、配置文件（保存 / 重载 / 恢复默认 / 打开目录）、关于。</p>
+<p><img alt="设置页" src="images/ui/settings.png" /></p>
+<hr />
+<h2 id="6">6. 快速上手</h2>
+<ol>
+<li>接好硬件（电源、地、CH_A→PB5、CH_B→PC12 经电平转换），插上 USB 线</li>
+<li>打开 <code>AmbilightControl.exe</code>，在<strong>连接</strong>页选 COM 口连接（状态栏变绿）</li>
+<li>去<strong>屏幕</strong>页调采样带厚度/黑边，在<strong>声音-频谱</strong>页选音源（系统回环或麦克风）</li>
+<li>到对应模式页把<strong>标题前的开关</strong>打开（屏幕 / 声音-频谱 / 声音-增益 / 混合 / 自动 / 呼吸灯）</li>
+<li>灯带没亮先看串口和共地；灯带第 1 颗常绿/不刷新见第 8 节</li>
+</ol>
+<hr />
+<h2 id="7">7. 最终效果</h2>
+<p>电视四边灯带跟着屏幕画面/声音变色（动画 WebP，原视频在 <code>docs/video/*.mp4</code>）。</p>
+<p><img alt="屏幕取色效果" src="images/effect/led-screen.webp" /></p>
+<p><em>▲ 屏幕取色：电视上放彩色宫格测试页，四边灯带跟着变；屏幕「6」对应第 6 页（整屏白）</em></p>
+<p><img alt="音乐律动效果" src="images/effect/led-music.webp" /></p>
+<p><em>▲ 音乐律动（声音-频谱模式）：频谱条随音乐起伏，灯带跟着变色</em></p>
+<p><img alt="电平显示效果" src="images/effect/led-level.webp" /></p>
+<p><em>▲ 电平显示（声音-增益页）：总电平驱动上下沿从中间向两边扩散 + 左右竖条</em></p>
+<p><img alt="呼吸灯效果" src="images/effect/led-breath.webp" /></p>
+<p><em>▲ 呼吸灯模式：整条灯带低亮度呼吸 + 色相轮换</em></p>
+<hr />
+<h2 id="8">8. 常见问题与踩过的坑</h2>
+<h3 id="81-pwmdma">8.1 早期 PWM+DMA 方案会闪</h3>
+<p>WS2812 用 TIM PWM + DMA 能在 5 V 下出波形，但实测整条灯带<strong>明显闪烁</strong>。
+换成 <strong>SPI + DMA</strong>（2.4 MHz，3 位编码，每帧 1693 字节 / 路）后稳定，无闪烁。</p>
+<h3 id="82-1">8.2 第 1 颗灯珠永远亮绿</h3>
+<p>每颗 WS2812 第一字节是 G。STM32H7 的 SPI 在 SPE 使能后、SCK 第一个周期之前会把 MOSI 拉出约 5 个 SCK 周期，
+相当于每个 24 位里的第一个位被读成 1 → 第 1 颗灯永远偏绿。
+解决：<strong>帧头先塞 3 个 0 SPI 位</strong> 作为垫片，牺牲前 3 个“位”换取第一位正确（v72 起）。</p>
+<h3 id="83">8.3 频谱“趴在底下”</h3>
+<p>两种原因：
+- 上升/回落平滑（attack/release）拉太高 → 值被平滑成平均值 → 频谱条起不来，调小即可；
+- 早期底噪窗口按“帧数”而不是“时间”算，384 kHz 采样率下窗口只有 0.17 s → 把底噪抬得跟信号一样高 → 电平/频谱被压扁。已改为按时间。</p>
+<h3 id="84">8.4 选了“系统回环”但说话时频谱也在动</h3>
+<p>回环抓的是系统正在播放的声音流，<strong>静音</strong>不会让它停（播放器还在放就有数据）。
+以为在抓麦克风，其实是酷狗还在后台播放 —— 暂停播放器即可。</p>
+<h3 id="85">8.5 灯带末端发暗 / 颜色发黄</h3>
+<p>5V 电源要大（30A），四边各注电；电源线、地线要够粗，多点和地；数据线经电平转换并注意共地。</p>
+<h3 id="86">8.6 第一次连不上</h3>
+<p>串口被别的程序占用、COM 口选错、USB CDC 驱动；或板子处于升级后重启 —— 点“刷新”再连。</p>
+<hr />
+<h2 id="9">9. 仓库结构</h2>
+<pre><code>README.md              仓库总览
+docs/说明书.md          本文件
+docs/images/           图片（ui/ · hw/ · effect/ · test/）
+docs/video/            效果原视频（mp4）
+pc/                    上位机源码 + _tests + _probe
+firmware/              PlatformIO 固件工程
+tools/                 Windows 端构建/烧写/截图脚本
+</code></pre>
+<hr />
+<h2 id="10">10. 待补图片清单</h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/images/hw/wiring-overview.jpg</code></td>
+<td>电视背面整机接线</td>
+</tr>
+<tr>
+<td><code>docs/images/hw/layout.jpg</code></td>
+<td>灯带布局/贴装</td>
+</tr>
+<tr>
+<td><code>docs/images/hw/power-supply.jpg</code></td>
+<td>5V 30A 电源与注电点</td>
+</tr>
+<tr>
+<td><code>docs/images/hw/installed-back.jpg</code></td>
+<td>电视背面安装全景</td>
+</tr>
+</tbody>
+</table>
+  </main>
+</div>
+</body>
+</html>

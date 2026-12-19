@@ -3,7 +3,7 @@
 STM32H743 + WS2812B 双通道电视氛围灯：PC 端（C# / WPF）抓取屏幕画面或音频，按 60 fps 经 USB CDC 下发颜色帧；
 下位机（STM32H743）用 SPI + DMA 驱动两路 WS2812B，共 376 颗（每路 188 颗）。
 
-完整说明书（含界面截图、硬件设计、接线与效果照片占位）：[`docs/说明书.md`](docs/说明书.md)
+完整说明书：网页版 [`docs/index.html`](docs/index.html)、Markdown 版 [`docs/说明书.md`](docs/说明书.md)、单文件版 `docs/说明书-单文件.html`（图片内嵌，离线可看）
 
 ## 目录
 
