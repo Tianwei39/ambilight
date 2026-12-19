@@ -57,9 +57,10 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
     <div class="brand">电视氛围灯<small>Ambilight Control · 说明书</small></div>
     <ul><li class="lv2"><a href="#_1">电视氛围灯 · 软硬件说明书</a></li>
 <ul>
+<li class="lv3"><a href="#_2">先看效果</a></li>
 <li class="lv3"><a href="#1">1. 一句话与系统组成</a></li>
 <ul>
-<li class="lv4"><a href="#_2">系统框图</a></li>
+<li class="lv4"><a href="#_3">系统框图</a></li>
 </ul>
 <li class="lv3"><a href="#2">2. 灯带布局</a></li>
 <li class="lv3"><a href="#3">3. 硬件工作</a></li>
@@ -113,6 +114,10 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
 文中带 📷 <strong>待补图</strong> 的地方是留给实物/效果照片的位置，路径已写好，补图后 Markdown 直接显示。</p>
 </blockquote>
 <hr />
+<h2 id="_2">先看效果</h2>
+<video class="clip" autoplay loop muted playsinline controls preload="metadata"><source src="video/VID_20261219_180927.mp4" type="video/mp4"></video>
+<p><em>▲ 电视播放画面时的整体效果（30 秒实拍；Markdown 里是 8 秒动图，网页版播原视频）</em></p>
+<hr />
 <h2 id="1">1. 一句话与系统组成</h2>
 <p>在电视背面贴一圈 WS2812B 灯带，PC 抓屏幕画面（或系统声音 / 麦克风）实时取色，
 经 USB 串口把颜色帧发给挂电视后面的 MCU，MCU 用 SPI + DMA 驱动两路灯带，30 ms 内跟手变光。</p>
@@ -157,7 +162,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
 </tr>
 </tbody>
 </table>
-<h3 id="_2">系统框图</h3>
+<h3 id="_3">系统框图</h3>
 <pre><code> ┌──────────────────────── PC（Windows） ────────────────────────┐
  │  屏幕采集（DXGI Desktop Duplication） ─┐                        │
  │  音频采集（WASAPI 回环 / 麦克风 / 混合）├→ 取色/映射 → 协议组帧  │

@@ -14,6 +14,7 @@ OUT = HERE / 'index.html'
 
 # 效果图（webp）→ 原始 mp4（网页版用 <video> 播，画质 = 原始 1080p/30fps）
 EFFECT_VIDEO = {
+    'led-intro': 'VID_20261219_180927',
     'led-screen': 'VID_20261219_172429',
     'led-music': 'VID_20261219_172642',
     'led-level': 'VID_20261219_172720',
