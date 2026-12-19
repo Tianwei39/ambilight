@@ -1,0 +1,328 @@
+<UserControl
+    x:Class="AmbilightControl.Views.SoundSpectrumPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:AmbilightControl.Controls"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="34,26,34,40" MaxWidth="1400" HorizontalAlignment="Stretch">
+            <StackPanel Orientation="Horizontal">
+                <Border
+                    Width="4"
+                    Height="44"
+                    Margin="0,3,14,0"
+                    CornerRadius="2"
+                    Background="{StaticResource AmbilightAccentBrush}" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <ui:ToggleSwitch IsChecked="{Binding SpectrumDisplay, Mode=TwoWay}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="声音-频谱" Style="{StaticResource PageTitleText}" />
+                    <TextBlock
+                        Text="实时频谱与 FFT/频段/平滑参数；音源、电平、灵敏度与节拍在「声音-增益」页。"
+                        Style="{StaticResource PageSubtitleText}"
+                        Margin="0,3,0,0" />
+                </StackPanel>
+            </StackPanel>
+            <!-- 顶部整行：实时频谱 -->
+            <ui:Card Margin="0,24,0,0">
+                <StackPanel Style="{StaticResource CardContentPanel}">
+                    <controls:PresetBar DataContext="{Binding Preset}" Margin="0,0,0,10" />
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon
+                                Symbol="MusicNote224"
+                                FontSize="22"
+                                Margin="0,0,10,0"
+                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="实时频谱" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Ellipse
+                                Width="8"
+                                Height="8"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Fill="{Binding StatusBrush}" />
+                            <TextBlock
+                                Text="{Binding Status}"
+                                Style="{StaticResource CaptionText}"
+                                MaxWidth="520"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="{Binding Status}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <controls:SpectrumControl
+                        Height="300"
+                        Margin="0,14,0,0"
+                        BandCount="{Binding BandCount}"
+                        BeatActive="{Binding BeatActive}"
+                        BinWidth="{Binding BinWidth}"
+                        FftSize="{Binding FftSize}"
+                        Level="{Binding Level}"
+                        MaxFrequency="{Binding MaxFrequency}"
+                        MinFrequency="{Binding MinFrequency}"
+                        ScaleText="{Binding ScaleText}"
+                        Spectrum="{Binding Spectrum}" />
+
+                    <TextBlock
+                        Text="低频在左侧、高频在右侧；高度做对数 dB 映射，峰值帽会缓慢下落。横轴显示当前频率范围，频段数/范围/分布与 FFT 精度见右侧“频谱参数”。"
+                        Style="{StaticResource CaptionText}"
+                        Margin="0,10,0,0"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </ui:Card>
+
+            <ui:Card Margin="0,14,0,0">
+                <StackPanel Style="{StaticResource CardContentPanel}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Symbol="Info24"
+                            FontSize="20"
+                            Margin="0,0,10,0"
+                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Text="无音频端点/麦克风时" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock
+                        Text="远程/无桌面会话下 WASAPI 可能返回“找不到元素”，或麦克风被系统“隐私 → 麦克风”禁止访问；此时会显示原因并继续运行，不会崩溃。登录桌面会话后即可正常采集。"
+                        Style="{StaticResource CaptionText}"
+                        TextWrapping="Wrap"
+                        Margin="0,10,0,0" />
+                </StackPanel>
+            </ui:Card>
+            <ui:Card Margin="0,14,0,0">
+                <StackPanel Style="{StaticResource CardContentPanel}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Symbol="Speaker224"
+                            FontSize="22"
+                            Margin="0,0,10,0"
+                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Text="频谱" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock
+                        Text="FFT 点数、频段范围、频段分布/数量与平滑时间常数；修改立即生效并自动保存到 config.json。"
+                        Style="{StaticResource CaptionText}"
+                        TextWrapping="Wrap"
+                        Margin="0,8,0,0" />
+
+                    <Grid Margin="0,20,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="FFT 点数" FontSize="13.5" />
+                            <TextBlock
+                                Text="512 / 1024 / 2048，越大频率分辨率越高、窗长越长。"
+                                Style="{StaticResource CaptionText}"
+                                TextWrapping="Wrap"
+                                Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ComboBox
+                            Grid.Column="1"
+                            Width="160"
+                            HorizontalAlignment="Right"
+                            ItemsSource="{Binding FftOptions}"
+                            SelectedItem="{Binding SelectedFftSize, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,0,0,16" />
+
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="最低频率（Hz）" FontSize="13.5" />
+                            <TextBlock
+                                Text="20–500 Hz；低于当前 bin 宽时，最低频段按至少 1 个 bin 合并。"
+                                Style="{StaticResource CaptionText}"
+                                TextWrapping="Wrap"
+                                Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Slider
+                                Width="210"
+                                Minimum="20"
+                                Maximum="500"
+                                SmallChange="5"
+                                LargeChange="20"
+                                Value="{Binding MinFrequency, Mode=TwoWay}" />
+                            <TextBlock
+                                Text="{Binding MinFrequency, StringFormat={}{0:F0} Hz}"
+                                Width="66"
+                                TextAlignment="Right"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,0,0,16" />
+
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="最高频率（Hz）" FontSize="13.5" />
+                            <TextBlock
+                                Text="1000–20000 Hz；超过当前采样率上限时按 Nyquist 自动收紧。"
+                                Style="{StaticResource CaptionText}"
+                                TextWrapping="Wrap"
+                                Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Slider
+                                Width="210"
+                                Minimum="1000"
+                                Maximum="20000"
+                                SmallChange="100"
+                                LargeChange="1000"
+                                Value="{Binding MaxFrequency, Mode=TwoWay}" />
+                            <TextBlock
+                                Text="{Binding MaxFrequency, StringFormat={}{0:F0} Hz}"
+                                Width="66"
+                                TextAlignment="Right"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,0,0,16" />
+
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="频段分布" FontSize="13.5" />
+                            <TextBlock
+                                Text="对数：低频段窄、高频段宽；线性：每段频率宽度相同。"
+                                Style="{StaticResource CaptionText}"
+                                TextWrapping="Wrap"
+                                Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ComboBox
+                            Grid.Column="1"
+                            Width="160"
+                            HorizontalAlignment="Right"
+                            ItemsSource="{Binding ScaleOptions}"
+                            SelectedIndex="{Binding SelectedScaleIndex, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,0,0,16" />
+
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="频段数" FontSize="13.5" />
+                            <TextBlock
+                                Text="16 / 32 / 64；当前 FFT/采样率分辨率不足时自动减少实际段数并提示。"
+                                Style="{StaticResource CaptionText}"
+                                TextWrapping="Wrap"
+                                Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ComboBox
+                            Grid.Column="1"
+                            Width="160"
+                            HorizontalAlignment="Right"
+                            ItemsSource="{Binding BandCountOptions}"
+                            SelectedItem="{Binding SelectedBandCount, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,0,0,16" />
+
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="上升平滑（attack）" FontSize="13.5" />
+                            <TextBlock
+                                Text="频段能量上升的时间常数，0 为不平滑。"
+                                Style="{StaticResource CaptionText}"
+                                TextWrapping="Wrap"
+                                Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Slider
+                                Width="210"
+                                Minimum="0"
+                                Maximum="500"
+                                SmallChange="5"
+                                LargeChange="20"
+                                Value="{Binding AttackMs, Mode=TwoWay}" />
+                            <TextBlock
+                                Text="{Binding AttackMs, StringFormat={}{0:F0} ms}"
+                                Width="66"
+                                TextAlignment="Right"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,0,0,16" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="回落平滑（release）" FontSize="13.5" />
+                            <TextBlock
+                                Text="频段能量回落的时间常数，越大越平缓，0 为不平滑。"
+                                Style="{StaticResource CaptionText}"
+                                TextWrapping="Wrap"
+                                Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Slider
+                                Width="210"
+                                Minimum="0"
+                                Maximum="2000"
+                                SmallChange="10"
+                                LargeChange="50"
+                                Value="{Binding ReleaseMs, Mode=TwoWay}" />
+                            <TextBlock
+                                Text="{Binding ReleaseMs, StringFormat={}{0:F0} ms}"
+                                Width="66"
+                                TextAlignment="Right"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock
+                        Text="{Binding FftWindowText}"
+                        FontSize="12.5"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Text="{Binding SpectrumSummaryText}"
+                        FontSize="12.5"
+                        TextWrapping="Wrap"
+                        Margin="0,6,0,0" />
+                    <TextBlock
+                        Text="{Binding SpectrumHintText}"
+                        Style="{StaticResource CaptionText}"
+                        TextWrapping="Wrap"
+                        Margin="0,6,0,0" />
+                    <TextBlock
+                        Text="窗长 = 点数 / 采样率（48 kHz 下 512→10.7 ms、1024→21.3 ms、2048→42.7 ms），跳步为窗长一半；FFT 点数越大频谱越细，但声音律动的响应越慢。修改立即生效，无需重启采集；音源与设备在“声音”页选择。"
+                        Style="{StaticResource CaptionText}"
+                        TextWrapping="Wrap"
+                        Margin="0,8,0,0" />
+                </StackPanel>
+            </ui:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

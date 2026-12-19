@@ -1,0 +1,50 @@
+<UserControl
+    x:Class="AmbilightControl.Views.BreathPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:controls="clr-namespace:AmbilightControl.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="34,26,34,40" MaxWidth="1040" HorizontalAlignment="Stretch">
+            <StackPanel Orientation="Horizontal">
+                <Border
+                    Width="4"
+                    Height="44"
+                    Margin="0,3,14,0"
+                    CornerRadius="2"
+                    Background="{StaticResource AmbilightAccentBrush}" />
+                <ui:ToggleSwitch
+                    IsChecked="{Binding IsCurrentMode, Mode=TwoWay}"
+                    VerticalAlignment="Center"
+                    Margin="0,0,14,0" />
+                <StackPanel>
+                    <TextBlock Text="呼吸灯" Style="{StaticResource PageTitleText}" />
+                    <TextBlock
+                        Text="整条灯带低亮度呼吸：亮度按周期线性呼吸，色相缓慢轮换；不随声音变化。"
+                        Style="{StaticResource PageSubtitleText}"
+                        Margin="0,3,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <ui:Card Margin="0,24,0,0">
+                <StackPanel Style="{StaticResource CardContentPanel}">
+                    <controls:PresetBar DataContext="{Binding Preset}" Margin="0,0,0,16" />
+
+                    <Grid Margin="0,4,0,10">
+                        <TextBlock Text="呼吸周期" Style="{StaticResource CaptionText}" />
+                        <TextBlock Text="{Binding BreathPeriodSeconds, StringFormat={}{0:F1} s}" HorizontalAlignment="Right" Style="{StaticResource CaptionText}" />
+                    </Grid>
+                    <Slider Minimum="2" Maximum="15" SmallChange="0.5" LargeChange="1" Value="{Binding BreathPeriodSeconds, Mode=TwoWay}" />
+
+                    <Grid Margin="0,18,0,10">
+                        <TextBlock Text="呼吸峰值亮度" Style="{StaticResource CaptionText}" />
+                        <TextBlock Text="{Binding BreathPeak, StringFormat={}{0:F2}}" HorizontalAlignment="Right" Style="{StaticResource CaptionText}" />
+                    </Grid>
+                    <Slider Minimum="0.1" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="{Binding BreathPeak, Mode=TwoWay}" />
+
+                    <TextBlock Text="总电平的底噪压制与上升/回落平滑在“声音”页的频谱参数里调。" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,16,0,0" />
+                </StackPanel>
+            </ui:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

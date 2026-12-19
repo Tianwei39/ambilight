@@ -1,0 +1,52 @@
+<UserControl
+    x:Class="AmbilightControl.Views.AutoPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:controls="clr-namespace:AmbilightControl.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="34,26,34,40" MaxWidth="1040" HorizontalAlignment="Stretch">
+            <StackPanel Orientation="Horizontal">
+                <Border
+                    Width="4"
+                    Height="44"
+                    Margin="0,3,14,0"
+                    CornerRadius="2"
+                    Background="{StaticResource AmbilightAccentBrush}" />
+                <ui:ToggleSwitch
+                    IsChecked="{Binding IsCurrentMode, Mode=TwoWay}"
+                    VerticalAlignment="Center"
+                    Margin="0,0,14,0" />
+                <StackPanel>
+                    <TextBlock Text="自动模式" Style="{StaticResource PageTitleText}" />
+                    <TextBlock
+                        Text="画面在动 → 屏幕取色；回环有声音 → 频谱；否则 → 麦克风总电平。切换带 0.5 秒稳定判定。"
+                        Style="{StaticResource PageSubtitleText}"
+                        Margin="0,3,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <ui:Card Margin="0,24,0,0">
+                <StackPanel Style="{StaticResource CardContentPanel}">
+                    <controls:PresetBar DataContext="{Binding Preset}" Margin="0,0,0,16" />
+
+                    <TextBlock Text="{Binding MediaText}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                    <Grid Margin="0,4,0,10">
+                        <TextBlock Text="视频判定阈值（画面变化强度）" Style="{StaticResource CaptionText}" />
+                        <TextBlock Text="{Binding VideoThreshold, StringFormat={}{0:F3}}" HorizontalAlignment="Right" Style="{StaticResource CaptionText}" />
+                    </Grid>
+                    <Slider Minimum="0.005" Maximum="0.2" SmallChange="0.005" LargeChange="0.02" Value="{Binding VideoThreshold, Mode=TwoWay}" />
+                    <TextBlock Text="相邻两帧缩略图的平均绝对差（0–1）。越小越容易判定为“在放视频”。" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+                    <Grid Margin="0,18,0,10">
+                        <TextBlock Text="音乐判定阈值（回环电平）" Style="{StaticResource CaptionText}" />
+                        <TextBlock Text="{Binding MusicThresholdDb, StringFormat={}{0:F0} dBFS}" HorizontalAlignment="Right" Style="{StaticResource CaptionText}" />
+                    </Grid>
+                    <Slider Minimum="-60" Maximum="-20" SmallChange="1" LargeChange="5" Value="{Binding MusicThresholdDb, Mode=TwoWay}" />
+                    <TextBlock Text="回环总电平（dBFS）超过该值就判定为“在放音乐”。" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </ui:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

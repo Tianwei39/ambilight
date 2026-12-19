@@ -1,0 +1,279 @@
+<UserControl
+    x:Class="AmbilightControl.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="34,26,34,40" MaxWidth="1040" HorizontalAlignment="Stretch">
+            <StackPanel Orientation="Horizontal">
+                <Border
+                    Width="4"
+                    Height="44"
+                    Margin="0,3,14,0"
+                    CornerRadius="2"
+                    Background="{StaticResource AmbilightAccentBrush}" />
+                <StackPanel>
+                    <TextBlock Text="设置" Style="{StaticResource PageTitleText}" />
+                    <TextBlock
+                        Text="亮度、伽马、功率上限、目标帧率等全局参数，修改后立即生效并自动保存到配置文件。"
+                        Style="{StaticResource PageSubtitleText}"
+                        Margin="0,3,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <ui:Card Margin="0,24,0,0">
+                <StackPanel Style="{StaticResource CardContentPanel}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Symbol="Settings24"
+                            FontSize="22"
+                            Margin="0,0,10,0"
+                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Text="画面与输出" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Grid Margin="0,20,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="亮度" FontSize="13.5" />
+                            <TextBlock Text="整体亮度倍率，1.00 为原始输出。" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Slider Width="250" Minimum="0.2" Maximum="2.0" SmallChange="0.05" LargeChange="0.2" Value="{Binding Brightness, Mode=TwoWay}" />
+                            <TextBlock Text="{Binding Brightness, StringFormat={}{0:F2}×}" Width="64" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,0,0,16" />
+
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="伽马" FontSize="13.5" />
+                            <TextBlock Text="大于 1 提亮暗部，小于 1 压暗中间调。" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Slider Width="250" Minimum="0.5" Maximum="2.5" SmallChange="0.05" LargeChange="0.2" Value="{Binding Gamma, Mode=TwoWay}" />
+                            <TextBlock Text="{Binding Gamma, StringFormat={}{0:F2}}" Width="64" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,0,0,16" />
+
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="功率上限" FontSize="13.5" />
+                            <TextBlock Text="按满功率的百分比限幅；满功率约 22.6A（376 颗 × 60mA）。" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Slider Width="250" Minimum="5" Maximum="100" SmallChange="5" LargeChange="10" Value="{Binding PowerLimitPercent, Mode=TwoWay}" />
+                            <TextBlock Text="{Binding PowerLimitPercent, StringFormat={}{0:F0}%}" Width="64" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,0,0,16" />
+
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="目标帧率" FontSize="13.5" />
+                            <TextBlock Text="串口发送与画面合成的目标刷新率。" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ComboBox
+                            Grid.Column="1"
+                            Width="160"
+                            HorizontalAlignment="Right"
+                            ItemsSource="{Binding FpsOptions}"
+                            SelectedItem="{Binding SelectedFps, Mode=TwoWay}" />
+                    </Grid>
+
+                </StackPanel>
+            </ui:Card>
+
+
+            <ui:Card Margin="0,14,0,0">
+                <StackPanel Style="{StaticResource CardContentPanel}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Symbol="Options24"
+                            FontSize="22"
+                            Margin="0,0,10,0"
+                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Text="行为" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Grid Margin="0,20,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="串口自动重连" FontSize="13.5" />
+                            <TextBlock Text="每 3 秒检查一次上次使用的端口，设备重新插入后自动连接。" Style="{StaticResource CaptionText}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ui:ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding AutoReconnect, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,0,0,16" />
+
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="关闭时最小化到托盘" FontSize="13.5" />
+                            <TextBlock Text="点窗口关闭按钮时隐藏到托盘，后台继续取色发送。" Style="{StaticResource CaptionText}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ui:ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,0,0,16" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="启动时最小化" FontSize="13.5" />
+                            <TextBlock Text="开机自启时直接驻留托盘，不弹出主窗口。" Style="{StaticResource CaptionText}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ui:ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding StartMinimized, Mode=TwoWay}" />
+                    </Grid>
+                </StackPanel>
+            </ui:Card>
+
+            <ui:Card Margin="0,14,0,0">
+                <StackPanel Style="{StaticResource CardContentPanel}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Symbol="ArrowSync24"
+                            FontSize="22"
+                            Margin="0,0,10,0"
+                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Text="固件升级" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock
+                        Text="通过当前串口把 .bin 固件发给下位机：板子写入另一块 Flash，CRC32 校验通过后自动切换 bank 并重启。升级期间会暂停出帧，完成后自动恢复。"
+                        Style="{StaticResource CaptionText}"
+                        TextWrapping="Wrap"
+                        Margin="0,8,0,0" />
+                    <TextBlock
+                        Text="{Binding FirmwarePath}"
+                        FontFamily="Consolas"
+                        FontSize="12"
+                        TextWrapping="Wrap"
+                        Margin="0,14,0,0"
+                        Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <WrapPanel Margin="0,12,0,0">
+                        <ui:Button
+                            Content="选择固件…"
+                            Appearance="Secondary"
+                            Margin="0,0,10,10"
+                            Command="{Binding PickFirmwareCommand}"
+                            Icon="{ui:SymbolIcon FolderOpen24}" />
+                        <ui:Button
+                            Content="开始升级"
+                            Appearance="Primary"
+                            Margin="0,0,10,10"
+                            Command="{Binding StartUpgradeCommand}"
+                            Icon="{ui:SymbolIcon ArrowSync24}" />
+                    </WrapPanel>
+                    <TextBlock
+                        Text="{Binding UpgradeStatus}"
+                        FontSize="12.5"
+                        TextWrapping="Wrap"
+                        Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                </StackPanel>
+            </ui:Card>
+
+            <ui:Card Margin="0,14,0,0">
+                <StackPanel Style="{StaticResource CardContentPanel}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Symbol="Save24"
+                            FontSize="22"
+                            Margin="0,0,10,0"
+                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Text="配置文件" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <TextBlock Text="保存位置" Style="{StaticResource CaptionText}" Margin="0,16,0,4" />
+                    <TextBlock
+                        Text="{Binding ConfigPath}"
+                        FontFamily="Consolas"
+                        FontSize="12"
+                        TextWrapping="Wrap"
+                        Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+
+                    <WrapPanel Margin="0,16,0,0">
+                        <ui:Button
+                            Content="立即保存"
+                            Appearance="Primary"
+                            Margin="0,0,10,10"
+                            Command="{Binding SaveNowCommand}"
+                            Icon="{ui:SymbolIcon Save24}" />
+                        <ui:Button
+                            Content="重新加载"
+                            Appearance="Secondary"
+                            Margin="0,0,10,10"
+                            Command="{Binding ReloadConfigCommand}"
+                            Icon="{ui:SymbolIcon ArrowClockwise24}" />
+                        <ui:Button
+                            Content="恢复默认"
+                            Appearance="Secondary"
+                            Margin="0,0,10,10"
+                            Command="{Binding RestoreDefaultsCommand}"
+                            Icon="{ui:SymbolIcon ArrowSync24}" />
+                        <ui:Button
+                            Content="打开配置目录"
+                            Appearance="Secondary"
+                            Margin="0,0,10,10"
+                            Command="{Binding OpenConfigFolderCommand}"
+                            Icon="{ui:SymbolIcon FolderOpen24}" />
+                    </WrapPanel>
+
+                    <TextBlock
+                        Text="{Binding Notice}"
+                        FontSize="12.5"
+                        TextWrapping="Wrap"
+                        Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                </StackPanel>
+            </ui:Card>
+
+            <ui:Card Margin="0,14,0,0">
+                <StackPanel Style="{StaticResource CardContentPanel}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Symbol="Info24"
+                            FontSize="22"
+                            Margin="0,0,10,0"
+                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Text="关于" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Margin="0,14,0,0" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                        电视氛围灯 PC 控制端 · .NET 8 / WPF / WPF-UI Fluent。屏幕采样使用 DXGI Desktop Duplication，
+                        声音采样使用 WASAPI 回环/麦克风（可选混合）；串口按 1133 字节帧发送 2 × 188 颗灯珠的颜色。
+                    </TextBlock>
+                    <TextBlock Margin="0,10,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                        依赖：WPF-UI 3.0.5 · CommunityToolkit.Mvvm 8.4.2 · NAudio 2.2.1 · System.IO.Ports 8.0.0 · Vortice.Windows 3.6.2
+                    </TextBlock>
+                </StackPanel>
+            </ui:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

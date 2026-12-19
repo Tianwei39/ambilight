@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../AmbilightControl/Models/AudioSpectrum.cs" Link="Models/AudioSpectrum.cs" />
+    <Compile Include="../../AmbilightControl/Models/AudioSourceKind.cs" Link="Models/AudioSourceKind.cs" />
+    <Compile Include="../../AmbilightControl/Models/SpectrumScale.cs" Link="Models/SpectrumScale.cs" />
+    <Compile Include="../../AmbilightControl/Models/AudioDeviceOption.cs" Link="Models/AudioDeviceOption.cs" />
+    <Compile Include="../../AmbilightControl/Models/LedLayout.cs" Link="Models/LedLayout.cs" />
+    <Compile Include="../../AmbilightControl/Models/ColorFrame.cs" Link="Models/ColorFrame.cs" />
+    <Compile Include="../../AmbilightControl/Services/ColorMath.cs" Link="Services/ColorMath.cs" />
+    <Compile Include="../../AmbilightControl/Services/SoundColorMapper.cs" Link="Services/SoundColorMapper.cs" />
+    <Compile Include="../../AmbilightControl/Services/Fft.cs" Link="Services/Fft.cs" />
+    <Compile Include="../../AmbilightControl/Services/LatencyTracker.cs" Link="Services/LatencyTracker.cs" />
+    <Compile Include="../../AmbilightControl/Services/AudioSampleConverter.cs" Link="Services/AudioSampleConverter.cs" />
+    <Compile Include="../../AmbilightControl/Services/AudioSpectrumAnalyzer.cs" Link="Services/AudioSpectrumAnalyzer.cs" />
+    <Compile Include="../../AmbilightControl/Services/AudioDeviceService.cs" Link="Services/AudioDeviceService.cs" />
+    <Compile Include="../../AmbilightControl/Services/AudioAnalysisService.cs" Link="Services/AudioAnalysisService.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,26 @@
+<UserControl
+    x:Class="AmbilightControl.Controls.PresetBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock Text="预设" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <ComboBox
+            Width="150"
+            ItemsSource="{Binding Names}"
+            SelectedIndex="{Binding Index, Mode=TwoWay}" />
+        <TextBox
+            Width="150"
+            Margin="8,0,0,0"
+            Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+            ToolTip="预设名字，改完回车或点到别处生效" />
+        <Button
+            Content="设为默认"
+            Margin="8,0,0,0"
+            Command="{Binding SetDefaultCommand}" />
+        <TextBlock
+            Text="{Binding DefaultText}"
+            Style="{StaticResource CaptionText}"
+            VerticalAlignment="Center"
+            Margin="8,0,0,0" />
+    </StackPanel>
+</UserControl>

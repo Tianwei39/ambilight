@@ -1,0 +1,314 @@
+<UserControl
+    x:Class="AmbilightControl.Views.SoundGainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:AmbilightControl.Controls"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="34,26,34,40" MaxWidth="1400" HorizontalAlignment="Stretch">
+            <StackPanel Orientation="Horizontal">
+                <Border
+                    Width="4"
+                    Height="44"
+                    Margin="0,3,14,0"
+                    CornerRadius="2"
+                    Background="{StaticResource AmbilightAccentBrush}" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <ui:ToggleSwitch IsChecked="{Binding LevelDisplay, Mode=TwoWay}" VerticalAlignment="Center" />
+                    <TextBlock Text="电平" Margin="8,0,0,0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="声音-增益" Style="{StaticResource PageTitleText}" />
+                    <TextBlock
+                        Text="音源选择、总电平、节拍判定、律动参数与电平显示参考；频谱参数在「声音-频谱」页。"
+                        Style="{StaticResource PageSubtitleText}"
+                        Margin="0,3,0,0" />
+                </StackPanel>
+            </StackPanel>
+            <!-- 下方 3 列：音频状态 / 音源 / 律动参数 + 前端软件延时 -->
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="1*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <ui:Card Grid.Column="0" VerticalAlignment="Top">
+                    <StackPanel Style="{StaticResource CardContentPanel}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon
+                                Symbol="Speaker224"
+                                FontSize="22"
+                                Margin="0,0,10,0"
+                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="音频状态" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <Grid Margin="0,18,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border
+                                Grid.Column="0"
+                                Padding="14,12"
+                                CornerRadius="8"
+                                Background="{DynamicResource ControlFillColorSecondaryBrush}">
+                                <StackPanel>
+                                    <TextBlock Text="总电平" Style="{StaticResource CaptionText}" />
+                                    <TextBlock Text="{Binding LevelText}" Style="{StaticResource MetricValueText}" />
+                                </StackPanel>
+                            </Border>
+                            <Border
+                                Grid.Column="2"
+                                Padding="14,12"
+                                CornerRadius="8"
+                                Background="{DynamicResource ControlFillColorSecondaryBrush}">
+                                <StackPanel>
+                                    <TextBlock Text="节拍" Style="{StaticResource CaptionText}" />
+                                    <TextBlock
+                                        Text="{Binding BeatText}"
+                                        Style="{StaticResource MetricValueText}"
+                                        FontSize="18" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <TextBlock Text="采集状态" Style="{StaticResource CaptionText}" Margin="0,16,0,4" />
+                        <TextBlock Text="{Binding Status}" FontSize="12.5" TextWrapping="Wrap" />
+                        <TextBlock Text="采集设备" Style="{StaticResource CaptionText}" Margin="0,12,0,4" />
+                        <TextBlock Text="{Binding DeviceText}" FontSize="12.5" TextWrapping="Wrap" />
+                        <TextBlock Text="采样格式" Style="{StaticResource CaptionText}" Margin="0,12,0,4" />
+                        <TextBlock Text="{Binding FormatText}" FontSize="12.5" />
+                        <TextBlock Text="频谱参数" Style="{StaticResource CaptionText}" Margin="0,12,0,4" />
+                        <TextBlock Text="{Binding FftText}" FontSize="12.5" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SpectrumHint}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+                        <ui:Button
+                            Content="重启音频采集"
+                            Margin="0,16,0,0"
+                            HorizontalAlignment="Left"
+                            Appearance="Secondary"
+                            Command="{Binding RestartAudioCommand}"
+                            Icon="{ui:SymbolIcon ArrowSync24}" />
+                    </StackPanel>
+                </ui:Card>
+
+                <ui:Card Grid.Column="2" VerticalAlignment="Top">
+                    <StackPanel Style="{StaticResource CardContentPanel}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon
+                                Symbol="Speaker224"
+                                FontSize="22"
+                                Margin="0,0,10,0"
+                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="音源" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <TextBlock Text="采集方式" Style="{StaticResource CaptionText}" Margin="0,16,0,4" />
+                        <ComboBox
+                            ItemsSource="{Binding AudioSourceOptions}"
+                            SelectedIndex="{Binding AudioSourceIndex, Mode=TwoWay}" />
+
+                        <TextBlock Text="回环设备（系统输出）" Style="{StaticResource CaptionText}" Margin="0,12,0,4" />
+                        <ComboBox
+                            DisplayMemberPath="Name"
+                            ItemsSource="{Binding LoopbackDevices}"
+                            SelectedItem="{Binding SelectedLoopbackDevice, Mode=TwoWay}" />
+
+                        <TextBlock Text="录音设备" Style="{StaticResource CaptionText}" Margin="0,12,0,4" />
+                        <ComboBox
+                            DisplayMemberPath="Name"
+                            ItemsSource="{Binding MicrophoneDevices}"
+                            SelectedItem="{Binding SelectedMicrophoneDevice, Mode=TwoWay}" />
+
+                        <TextBlock
+                            Text="回环设备留空跟随系统默认播放设备；录音设备留空时自动优先名称含 EM-01 的测量麦克风，找不到再退回默认录音设备。修改音源或设备会立即重启采集并保存到 config.json。"
+                            Style="{StaticResource CaptionText}"
+                            TextWrapping="Wrap"
+                            Margin="0,10,0,0" />
+
+                        <TextBlock
+                            Text="{Binding DeviceHint}"
+                            Style="{StaticResource CaptionText}"
+                            TextWrapping="Wrap"
+                            Margin="0,6,0,0" />
+
+                        <ui:Button
+                            Content="刷新设备列表"
+                            Margin="0,12,0,0"
+                            HorizontalAlignment="Left"
+                            Appearance="Secondary"
+                            Command="{Binding RefreshDevicesCommand}"
+                            Icon="{ui:SymbolIcon ArrowSync24}" />
+                    </StackPanel>
+                </ui:Card>
+
+                <StackPanel Grid.Column="4" VerticalAlignment="Top">
+                    <ui:Card>
+                        <StackPanel Style="{StaticResource CardContentPanel}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Symbol="Settings24"
+                                    FontSize="22"
+                                    Margin="0,0,10,0"
+                                    Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock Text="律动参数" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <Grid Margin="0,18,0,6">
+                                <TextBlock Text="灵敏度" Style="{StaticResource CaptionText}" />
+                                <TextBlock
+                                    Text="{Binding Sensitivity, StringFormat={}{0:F2}×}"
+                                    HorizontalAlignment="Right"
+                                    Style="{StaticResource CaptionText}" />
+                            </Grid>
+                            <Slider
+                                Minimum="0.3"
+                                Maximum="3"
+                                SmallChange="0.1"
+                                LargeChange="0.3"
+                                Value="{Binding Sensitivity, Mode=TwoWay}" />
+                            <TextBlock
+                                Text="越高灯带越亮；音乐动态大时可适当降低。"
+                                Style="{StaticResource CaptionText}"
+                                TextWrapping="Wrap"
+                                Margin="0,2,0,0" />
+
+                            <Grid Margin="0,18,0,6">
+                                <TextBlock Text="节拍阈值" Style="{StaticResource CaptionText}" />
+                                <TextBlock
+                                    Text="{Binding BeatThreshold, StringFormat={}{0:F2}}"
+                                    HorizontalAlignment="Right"
+                                    Style="{StaticResource CaptionText}" />
+                            </Grid>
+                            <Slider
+                                Minimum="1.05"
+                                Maximum="2.5"
+                                SmallChange="0.05"
+                                LargeChange="0.2"
+                                Value="{Binding BeatThreshold, Mode=TwoWay}" />
+                            <TextBlock
+                                Text="低频能量超过历史均值多少倍时判定为节拍。"
+                                Style="{StaticResource CaptionText}"
+                                TextWrapping="Wrap"
+                                Margin="0,2,0,0" />
+
+                            <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                                <ui:ToggleSwitch IsChecked="{Binding BeatFlash, Mode=TwoWay}" VerticalAlignment="Center" />
+                                <TextBlock Text="节拍闪光" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="13" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ui:Card Margin="0,14,0,0">
+                        <StackPanel Style="{StaticResource CardContentPanel}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Symbol="Info24"
+                                    FontSize="22"
+                                    Margin="0,0,10,0"
+                                    Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock Text="前端软件延时" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <TextBlock
+                                Text="T1 音频回调拿到数据 → T2 FFT 完成 → T3 帧交给串口；滚动统计最近 120 次，声音/混合模式出帧时更新。"
+                                Style="{StaticResource CaptionText}"
+                                TextWrapping="Wrap"
+                                Margin="0,10,0,0" />
+
+                            <Grid Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="T1→T2  FFT/处理" Style="{StaticResource CaptionText}" />
+                                <TextBlock
+                                    Grid.Row="0"
+                                    Grid.Column="1"
+                                    Text="{Binding FftLatencyText}"
+                                    FontSize="12.5"
+                                    HorizontalAlignment="Right" />
+
+                                <TextBlock Grid.Row="1" Text="T2→T3  组帧/调度" Style="{StaticResource CaptionText}" Margin="0,6,0,0" />
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Text="{Binding FramingLatencyText}"
+                                    FontSize="12.5"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,6,0,0" />
+
+                                <TextBlock Grid.Row="2" Text="T1→T3  总软件延时" Style="{StaticResource CaptionText}" Margin="0,10,0,0" />
+                                <TextBlock
+                                    Grid.Row="2"
+                                    Grid.Column="1"
+                                    Text="{Binding TotalLatencyText}"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,10,0,0" />
+                            </Grid>
+
+                            <TextBlock
+                                Text="口径：只统计到“帧交给串口”为止，不含串口传输、固件整帧移位 5.28 ms + 280 µs 复位 ≈ 5.6 ms 以及 LED 输出（需上机验证）。FFT 窗长本身不计入 T1→T3；混合模式 T1 取两路数据都到齐、进入分析的时刻。"
+                                Style="{StaticResource CaptionText}"
+                                TextWrapping="Wrap"
+                                Margin="0,12,0,0" />
+
+                            <ui:Button
+                                Content="清零延时统计"
+                                Margin="0,12,0,0"
+                                HorizontalAlignment="Left"
+                                Appearance="Secondary"
+                                Command="{Binding ResetLatencyCommand}"
+                                Icon="{ui:SymbolIcon ArrowSync24}" />
+                        </StackPanel>
+                    </ui:Card>
+                </StackPanel>
+            </Grid>
+
+            <ui:Card Margin="0,14,0,0">
+                <StackPanel Style="{StaticResource CardContentPanel}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Symbol="Gauge24"
+                            FontSize="22"
+                            Margin="0,0,10,0"
+                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Text="电平显示" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,16,0,16" />
+
+
+                    <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,16,0,16" />
+
+                    <Grid Margin="0,0,0,10">
+                        <TextBlock Text="电平显示：平均时长" Style="{StaticResource CaptionText}" />
+                        <TextBlock Text="{Binding LevelAverageSeconds, StringFormat={}{0:F1} s}" HorizontalAlignment="Right" Style="{StaticResource CaptionText}" />
+                    </Grid>
+                    <Slider Minimum="0.5" Maximum="10" SmallChange="0.1" LargeChange="0.5" Value="{Binding LevelAverageSeconds, Mode=TwoWay}" />
+
+                    <Grid Margin="0,18,0,10">
+                        <TextBlock Text="电平显示：参考点" Style="{StaticResource CaptionText}" />
+                        <TextBlock Text="{Binding LevelReference, StringFormat={}{0:F2}}" HorizontalAlignment="Right" Style="{StaticResource CaptionText}" />
+                    </Grid>
+                    <Slider Minimum="0" Maximum="1" SmallChange="0.02" LargeChange="0.1" Value="{Binding LevelReference, Mode=TwoWay}" />
+                    <TextBlock Text="电平显示时，用最近“平均时长”秒的平均电平当参考点，实时电平相对它居中显示（±10 dB 满量程）。" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+                                </StackPanel>
+            </ui:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
