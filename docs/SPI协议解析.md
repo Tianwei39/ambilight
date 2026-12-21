@@ -2,6 +2,10 @@
 
 对应固件：`firmware/src/ws2812.c` / `main.c`（SPI1→PB5 驱动 CH_A、SPI3→PC12 驱动 CH_B）
 
+![SPI/WS2812 时序图](images/spi-timing.png)
+
+*▲ 时序图：0 码 = SPI 位 `100`、1 码 = SPI 位 `110`，各位 0.4167 µs，一位 WS2812 = 3 个 SPI 位；帧头 3 个 0 位；每颗 24 位（G→R→B）*
+
 ## 1. WS2812 的时序要求
 
 | 项 | 值 |

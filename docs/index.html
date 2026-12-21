@@ -269,6 +269,8 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
 <li><code>HAL_SPI_Transmit_DMA()</code> 发送，两路都完成（<code>HAL_SPI_TxCpltCallback</code>）后保持 <strong>280 µs</strong> 复位再发下一帧</li>
 <li>缓冲放在 AXI SRAM（DMA1 可达），D-Cache 未开</li>
 </ul>
+<p><img alt="SPI/WS2812 时序图" src="images/spi-timing.png" /></p>
+<p><em>▲ SPI 位 <code>100</code>=WS2812 的 0、<code>110</code>=1；一位 1.25 µs；帧头 3 个 0 位；每颗 24 位 G→R→B。详见 <a href="SPI协议解析.md"><code>SPI协议解析.md</code></a></em></p>
 <h3 id="43-demo">4.3 开机 demo</h3>
 <p>上电后 2 秒内没有收到有效帧，就先跑结构化 demo（上沿 111 白 + 左沿 77 黄 / 右沿 77 蓝 + 下沿 111 红），
 用来验证两路都通、布局方向正确；收到上位机帧后自动让位。</p>
