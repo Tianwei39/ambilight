@@ -146,6 +146,7 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
 
         if (_host.Serial.Open(SelectedPort, SelectedBaudRate))
         {
+            _host.AutoReconnectPaused = false;
             Notice = $"已连接 {SelectedPort} · {SelectedBaudRate} bps";
         }
         else
@@ -162,6 +163,7 @@ public partial class ConnectionViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanDisconnect))]
     private void Disconnect()
     {
+        _host.AutoReconnectPaused = true;
         _host.Serial.Close();
         Notice = "已断开串口";
         RefreshStats();

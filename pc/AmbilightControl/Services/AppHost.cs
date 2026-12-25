@@ -130,9 +130,12 @@ public sealed class AppHost : IDisposable
         }
     }
 
+    /// <summary>用户手动点了“断开”后置 true，暂停自动重连；重新点“连接”后清掉。</summary>
+    public bool AutoReconnectPaused { get; set; }
+
     private void TryReconnect()
     {
-        if (!Config.AutoReconnect || Serial.IsConnected || string.IsNullOrWhiteSpace(Config.SerialPort))
+        if (!Config.AutoReconnect || AutoReconnectPaused || Serial.IsConnected || string.IsNullOrWhiteSpace(Config.SerialPort))
         {
             return;
         }
