@@ -142,10 +142,12 @@ public sealed class AppHost : IDisposable
 
         if (!SerialService.GetAvailablePorts().Contains(Config.SerialPort, StringComparer.OrdinalIgnoreCase))
         {
+            SerialService.WriteDiag($"RECONNECT port {Config.SerialPort} not listed");
             return;
         }
 
-        Serial.Open(Config.SerialPort, Config.BaudRate);
+        bool ok = Serial.Open(Config.SerialPort, Config.BaudRate);
+        SerialService.WriteDiag($"RECONNECT {Config.SerialPort} -> {(ok ? "ok" : "fail " + Serial.LastError)}");
     }
 
     /// <summary>把配置同步到各服务与页面（重新加载配置后调用）。</summary>

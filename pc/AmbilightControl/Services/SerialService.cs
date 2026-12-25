@@ -23,6 +23,31 @@ public sealed class SerialService : IDisposable
     private double _sendFps;
     private int _disposed;
 
+    /// <summary>串口诊断日志（%TEMP%\ambilight_serial.log），用于排查游戏时断线。</summary>
+    public static string DiagLogPath => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ambilight_serial.log");
+
+    private static void DiagLog(string text)
+    {
+        try
+        {
+            var path = DiagLogPath;
+            var info = new System.IO.FileInfo(path);
+            if (info.Exists && info.Length > 512 * 1024)
+            {
+                info.Delete();
+            }
+
+            System.IO.File.AppendAllText(path, $"{DateTime.Now:MM-dd HH:mm:ss.fff} {text}\r\n");
+        }
+        catch (Exception)
+        {
+            // 诊断日志失败不影响主流程
+        }
+    }
+
+    /// <summary>写一条诊断日志（供 AppHost 等调用）。</summary>
+    public static void WriteDiag(string text) => DiagLog(text);
+
     /// <summary>串口连接状态变化（可能来自后台线程）。</summary>
     public event EventHandler? StateChanged;
 
@@ -116,6 +141,7 @@ public sealed class SerialService : IDisposable
                 BaudRate = baudRate;
                 LastError = null;
                 ResetStatsInternal();
+                DiagLog($"OPEN ok {portName} @{baudRate}");
                 RaiseStateChanged();
                 return true;
             }
@@ -123,6 +149,7 @@ public sealed class SerialService : IDisposable
             {
                 _port = null;
                 LastError = $"打开 {portName} 失败：{ex.Message}";
+                DiagLog($"OPEN fail {portName}: {ex.GetType().Name} {ex.Message}");
                 Interlocked.Increment(ref _errorCount);
                 RaiseStateChanged();
                 return false;
@@ -141,6 +168,7 @@ public sealed class SerialService : IDisposable
 
         if (port is not null)
         {
+            DiagLog($"CLOSE {PortName} (frames={FramesSent}, errors={ErrorCount})");
             try
             {
                 if (port.IsOpen)
@@ -151,6 +179,7 @@ public sealed class SerialService : IDisposable
             catch (Exception ex)
             {
                 LastError = $"关闭串口异常：{ex.Message}";
+                DiagLog($"CLOSE exception: {ex.GetType().Name} {ex.Message}");
             }
             finally
             {
@@ -194,6 +223,7 @@ public sealed class SerialService : IDisposable
             catch (Exception ex)
             {
                 LastError = $"发送失败：{ex.Message}";
+                DiagLog($"WRITE fail #{ErrorCount + 1}: {ex.GetType().Name} hresult=0x{ex.HResult:X8} {ex.Message}");
                 Interlocked.Increment(ref _errorCount);
                 failed = true;
             }
@@ -232,6 +262,7 @@ public sealed class SerialService : IDisposable
             catch (Exception ex)
             {
                 LastError = "发送失败：" + ex.Message;
+                DiagLog($"RAWWRITE fail: {ex.GetType().Name} hresult=0x{ex.HResult:X8} {ex.Message}");
                 Interlocked.Increment(ref _errorCount);
                 return false;
             }
