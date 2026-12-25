@@ -72,7 +72,7 @@ static void render(void)
                     : (uint8_t)(s_hue_phase + 128u - pos);
 
       uint8_t r, g, b;
-      hsv2rgb(hue, 255u, 170u, &r, &g, &b);
+      hsv2rgb(hue, 255u, 64u, &r, &g, &b);
       ws2812_set_pixel(ch, i, r, g, b);
     }
   }

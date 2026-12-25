@@ -28,7 +28,7 @@
 #include <string.h>
 
 /* 固件版本, 开机和 INFO 命令里都会报 */
-#define FW_VERSION "v77"
+#define FW_VERSION "v78"
 
 /* Private variables ---------------------------------------------------------*/
 
