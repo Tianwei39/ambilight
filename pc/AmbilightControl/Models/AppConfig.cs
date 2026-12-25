@@ -20,7 +20,7 @@ public sealed class AppConfig
     public double Gamma { get; set; } = 1.0;
 
     /// <summary>功率上限百分比（5–100），100 为不限幅。按满功率 376 颗 × 60mA ≈ 22.6A 估算。</summary>
-    public double PowerLimitPercent { get; set; } = 100.0;
+    public double PowerLimitPercent { get; set; } = 60.0;
 
     public int TargetFps { get; set; } = 60;
 
