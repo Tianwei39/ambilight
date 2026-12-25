@@ -22,6 +22,7 @@ extern "C" {
 
 #define DEMO_TIMEOUT_MS   2000u   /* 2 秒无帧 -> 进 demo */
 #define DEMO_FRAME_MS     20u     /* demo 刷新周期 (50fps) */
+#define DEMO_OFF_MS       180000u /* 3 分钟无有效帧 -> 关灯静默 */
 #define DEMO_FLOW_LEN     24u     /* 流光拖尾长度 (颗) */
 
 /* Exported functions --------------------------------------------------------*/

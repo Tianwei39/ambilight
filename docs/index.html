@@ -272,8 +272,9 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
 <p><img alt="SPI/WS2812 时序图" src="images/spi-timing.png" /></p>
 <p><em>▲ SPI 位 <code>100</code>=WS2812 的 0、<code>110</code>=1；一位 1.25 µs；帧头 3 个 0 位；每颗 24 位 G→R→B。详见 <a href="SPI协议解析.md"><code>SPI协议解析.md</code></a></em></p>
 <h3 id="43-demo">4.3 开机 demo</h3>
-<p>上电后 2 秒内没有收到有效帧，就先跑结构化 demo（上沿 111 白 + 左沿 77 黄 / 右沿 77 蓝 + 下沿 111 红），
-用来验证两路都通、布局方向正确；收到上位机帧后自动让位。</p>
+<p>上电后 2 秒内没有收到有效帧，就先跑<strong>流动灯效</strong>（两路反向的彩虹渐变，每帧色相前移）——未连接时的默认状态；
+收到上位机帧后自动让位。<strong>连续 3 分钟没有有效帧就关灯</strong>（清空灯带并停止刷新），重新收到帧后自动恢复。
+（原来的「四边固定颜色」结构测试已换成流动效果。）</p>
 <h3 id="44-bank">4.4 双 bank 在线升级</h3>
 <p><code>update.c</code>：通过 <code>PROTO_CMD_UPDATE</code> 接收 <code>.bin</code> 固件，写入另一块 Flash（固定 BANK_2），CRC32 校验通过后 SWAP_BANK 并重启。
 升级期间暂停出帧，完成后自动恢复。</p>
@@ -289,6 +290,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
 - <strong>滑块</strong>：鼠标停在滑块上<strong>滚轮</strong>即可一格一格调（步长 = 该滑块的 SmallChange）
 - <strong>预设</strong>：每个模式页顶部有「预设」下拉 + 名字框 + 「设为默认」；5 个槽位，改参数会自动写回当前槽
 - <strong>模式开关</strong>：每个模式页标题左边有一个拨动开关，打开即切到该模式（当前模式的开关关不掉）
+- <strong>全局快捷键</strong>：<code>Ctrl+→</code>（Ctrl + 右方向键）依次切换灯效：屏幕 → 声音 → 混合 → 自动 → 电平显示 → 呼吸灯 → 屏幕
 - <strong>关灯</strong>：底部状态栏右侧「关灯」勾选框——勾上后给固件发 0x03 静默命令（清空灯带），上位机也停止发帧；取消后恢复</p>
 <h3 id="51">5.1 连接</h3>
 <p>选择串口（COM 口）和波特率，连接 / 断开；支持自动重连；下方可运行协议自检。</p>
